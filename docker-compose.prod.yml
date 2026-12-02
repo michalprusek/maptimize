@@ -85,14 +85,14 @@ services:
     restart: unless-stopped
     runtime: nvidia
     # A ceiling for the whole container, so that a runaway backend is stopped inside its own cgroup (and restarted by
-    # the restart policy) instead of the host's OOM killer picking another service of cvat2 (62 GB, shared with
-    # SpheroSeg and Curator). Measured 2026-12-02 after two weeks in production: peak RSS 18.9 GB, at that moment
-    # 7.1 GB resident plus 6.1 GB swapped. 20g sits above that peak and above ML_MEMORY_LIMIT_GB (16).
+    # the restart policy) instead of the host's OOM killer choosing among every process of cvat2 (62 GiB, shared with
+    # SpheroSeg and Curator). Measured 2026-12-02 after two weeks in production: peak RSS 18.9 GiB (VmHWM; when
+    # measured 7.1 GiB resident plus 6.1 GiB swapped, about 13 GiB together). 24g / 30g leave 5 GiB of memory and
+    # 6 GiB of swap above that, so a backend that grows slowly with uptime is not killed in normal use.
     # memswap_limit is memory PLUS swap and must be at least mem_limit, or the Docker daemon refuses to create the
-    # container (`docker compose config` does not catch it):
-    # override BACKEND_MEM_LIMIT and BACKEND_MEMSWAP_LIMIT together, e.g. 32g and 38g.
-    mem_limit: ${BACKEND_MEM_LIMIT:-20g}
-    memswap_limit: ${BACKEND_MEMSWAP_LIMIT:-26g}
+    # container (`docker compose config` does not catch it): override both together, e.g. 32g and 38g.
+    mem_limit: ${BACKEND_MEM_LIMIT:-24g}
+    memswap_limit: ${BACKEND_MEMSWAP_LIMIT:-30g}
 
   # PostgreSQL with pgvector
   maptimize-db:
