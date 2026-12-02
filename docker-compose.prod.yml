@@ -88,7 +88,7 @@ services:
     # the restart policy) instead of the host's OOM killer picking another service of cvat2 (62 GB, shared with
     # SpheroSeg and Curator). Measured 2026-12-02 after two weeks in production: peak RSS 18.9 GB, at that moment
     # 7.1 GB resident plus 6.1 GB swapped. 20g sits above that peak and above ML_MEMORY_LIMIT_GB (16).
-    # memswap_limit is memory PLUS swap and must be at least mem_limit (compose refuses the service otherwise):
+    # memswap_limit is memory PLUS swap and must be at least mem_limit, or Docker refuses to create the container (`compose config` does not catch it):
     # override BACKEND_MEM_LIMIT and BACKEND_MEMSWAP_LIMIT together, e.g. 32g and 38g.
     mem_limit: ${BACKEND_MEM_LIMIT:-20g}
     memswap_limit: ${BACKEND_MEMSWAP_LIMIT:-26g}
