@@ -84,6 +84,17 @@ services:
       - maptimize-network
     restart: unless-stopped
     runtime: nvidia
+    # A ceiling for the whole container: past it the kernel kills the backend inside its own cgroup and the restart
+    # policy brings it back. It bounds this service; it does not protect cvat2 by itself: at the 2026-12 load
+    # (62.8 GiB RAM + 8 GiB swap, curator-engine about 39 GiB, everything else about 11 GiB) the host runs out when
+    # the backend holds about 21 GiB of memory plus swap, before this cap, and the host's OOM killer then picks the
+    # largest process on the host, curator-engine. Measured 2026-12-02 after two weeks in production: peak RSS
+    # 18.9 GiB (VmHWM; when measured 7.1 GiB resident plus 6.1 GiB swapped). 24g / 30g leave about 5 GiB above the
+    # peak, in memory and in memory plus swap (18.9 + 6.1 = 25.0 of 30), so slow growth is not killed in normal use.
+    # memswap_limit is memory PLUS swap and must be at least mem_limit, or the Docker daemon refuses to create the
+    # container (`docker compose config` does not catch it): override both together, e.g. 32g and 38g.
+    mem_limit: ${BACKEND_MEM_LIMIT:-24g}
+    memswap_limit: ${BACKEND_MEMSWAP_LIMIT:-30g}
 
   # PostgreSQL with pgvector
   maptimize-db:
